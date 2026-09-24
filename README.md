@@ -59,3 +59,32 @@ determinizmą. Parametrai 5 ir 31 pasirinkti pradinei realizacijai, jų poveikį
 reikia įvertinti eksperimentais.
 
 Tai mokomasis algoritmas, kurio kriptografinis saugumas neįrodytas.
+
+
+## 1 eksperimentas: testiniai duomenys
+
+Versijai v0.1.1 paruoštas 27 failų rinkinys archyve
+[`tests/fixtures/fixtures.zip`](tests/fixtures/fixtures.zip). Jame yra tuščia ir vieno
+baito įvestis, atsitiktiniai ASCII failai ir jų kopijos su vienu pakeistu
+baitu, pasikartojantys bei perstatyti simboliai, tarpai, LF / CRLF eilučių
+pabaigos ir UTF-8 tekstas su lietuviškomis raidėmis.
+
+Kompiliuojant testus, archyvas išskleidžiamas į testų išvesties katalogo
+`fixtures/` pakatalogį. Peržiūrai archyvą galima išskleisti bet kuria ZIP
+programa. Failai saugomi be BOM. Redaguojant būtina išsaugoti tikslius
+baitus. Lyginant algoritmo versijas naudojamas tas pats rinkinys; šiame
+etape paruoštos tik įvestys, o maišų ir matavimų rezultatai bus tikrinami
+kituose eksperimentuose.
+
+## 2 eksperimentas: išvesties formatas
+
+Formato testai vykdomi naudojant xUnit ir .NET 10:
+
+```sh
+dotnet test --configuration Release
+```
+
+Visoms 27 įvestims tikrinamas 64 mažųjų hex skaitmenų formatas. Atskiras
+testas tikrina tuščios įvesties pradinius nulius. Taip pat tikrinama, ar
+kiekvieno failo UTF-8 tekstą iškodavus ir vėl užkodavus gaunami tie patys
+baitai.
