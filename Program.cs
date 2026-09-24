@@ -1,1 +1,0 @@
-return HashCli.Run(args);

@@ -1,37 +1,33 @@
-﻿# Maišos generatorius
+# Maišos generatorius
 
-Mokomoji C# programa, skirta .NET 8. Savas `SimpleHash` algoritmas iš
+Mokomoji C# programa, skirta .NET 10. Savas `SimpleHash` algoritmas iš
 kintamo ilgio baitų sekos apskaičiuoja 256 bitų maišą. Rezultatas pateikiamas
 64 mažaisiais šešioliktainiais skaitmenimis, išsaugant pradinius nulius.
 
 ## Paleidimas
 
-Reikalingas .NET 8 SDK. Projekto kataloge vykdykite:
+Reikalingas .NET 10 SDK. Repozitorijos šakniniame kataloge vykdykite:
 
 ```sh
 dotnet build
-dotnet run -- --text "Labas, pasauli!"
-dotnet run -- --file "kelias/iki/failo.txt"
-dotnet run
+dotnet run --project src -- --text "Labas, pasauli!"
+dotnet run --project src -- --file "kelias/iki/failo.txt"
 ```
 
-`--text` apdoroja pateiktą tekstą, `--file` – failo turinį. Be argumentų
-prašoma ranka įvesti vieną eilutę. Pagalbai naudokite `--help` arba `-h`.
-Pasirinkite vieną režimą; tekstą ir kelius su tarpais rašykite kabutėse.
-Programa nurodo režimą (`Input mode`) ir išveda maišą (`Hash`). Netinkami
-argumentai ar neperskaitomas failas sukelia klaidą; baigimo kodas yra `1`,
-o sėkmės atveju – `0`.
+`--text` apdoroja pateiktą tekstą, `--file` – failo turinį.
+Pasirinkite vieną režimą ir tekstą bei kelius su tarpais rašykite kabutėse.
+Programa nurodo režimą (`Input mode`) ir išveda maišą (`Hash`). Klaida
+pranešama, jei trūksta argumentų, jie netinkami arba failas neperskaitomas.
+Baigimo kodas yra `1` klaidos atveju ir `0` sėkmės atveju.
 
 ## Įvesties taisyklės
 
 - Tekstas koduojamas UTF-8 be BOM. Tarpai ir raidžių registras išsaugomi,
-  tekstas nenormalizuojamas.
-- Įvedant ranka, Enter sukurtas eilutės pabaigos skirtukas neįtraukiamas.
-  Tuščia eilutė tinkama; EOF negavus eilutės laikoma klaida.
+  tekstas nenormalizuojamas. Tuščias `--text` argumentas tinkamas.
 - Failas skaitomas kaip tiksli baitų seka, įskaitant BOM ir eilučių pabaigas.
   Tuščias failas tinkamas. Vienodi teksto ir failo baitai duoda vienodą maišą.
-- Failai skaitomi 64 KiB dalimis, todėl viso failo atmintyje laikyti nereikia.
-  Praktines ribas lemia failų sistema ir apdorojimo trukmė. Teksto dydį riboja
+- Visas failas įkeliamas į atmintį prieš skaičiuojant maišą. Failo dydį
+  riboja laisva atmintis ir .NET baitų masyvo dydis. Teksto dydį riboja
   atmintis, .NET ir komandų eilutės argumentų ilgio apribojimai.
 
 ## Algoritmas
