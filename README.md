@@ -88,3 +88,15 @@ Visoms 27 įvestims tikrinamas 64 mažųjų hex skaitmenų formatas. Atskiras
 testas tikrina tuščios įvesties pradinius nulius. Taip pat tikrinama, ar
 kiekvieno failo UTF-8 tekstą iškodavus ir vėl užkodavus gaunami tie patys
 baitai.
+
+## 3 eksperimentas: determinizmas
+
+Ta pačia `dotnet test` komanda vykdomas 81 determinizmo testas: po tris
+testus kiekvienam iš 27 failų. Maišos funkcija kviečiama penkis kartus, o
+rezultatai lyginami su pradine maiša. A–B–A sekoje B gaunama prie A baitų
+pridėjus `0xFF`. Tikrinama, kad po B apdorojimo A maiša nepasikeičia.
+Skirtingų A ir B maišų nereikalaujama, nes determinizmas neįrodo atsparumo
+kolizijoms. Galiausiai kiekvienam failui du kartus paleidžiamas atskiras CLI
+procesas su `--file`; abiejų procesų išvestis turi sutapti tarpusavyje ir su
+teste apskaičiuota maiša. Tikrinamas nulinis baigimo kodas, tuščias klaidų
+srautas ir 10 sekundžių vykdymo riba.
