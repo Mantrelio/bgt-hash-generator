@@ -100,3 +100,27 @@ kolizijoms. Galiausiai kiekvienam failui du kartus paleidžiamas atskiras CLI
 procesas su `--file`; abiejų procesų išvestis turi sutapti tarpusavyje ir su
 teste apskaičiuota maiša. Tikrinamas nulinis baigimo kodas, tuščias klaidų
 srautas ir 10 sekundžių vykdymo riba.
+
+## 4 eksperimentas: efektyvumas
+
+Eksperimentas paleidžiamas per maišos generatoriaus komandų eilutės sąsają.
+Paleiskite iš repozitorijos šakninio katalogo:
+
+```sh
+dotnet run --project src --configuration Release -- --experiment effectiveness
+```
+
+Atsisiųskite konstitucijos tekstą iš [užduoties nuorodos](https://bit.ly/33nYy2v)
+ir išsaugokite jį kaip `experiments/effectiveness/konstitucija.txt` prieš
+paleisdami eksperimentą. Rezultatai įrašomi į
+`experiments/effectiveness/results.csv`.
+Lyginant algoritmo versijas naudojamas tas pats failas; atsitiktiniai duomenys
+negeneruojami, todėl seed netaikomas.
+
+Programa prieš matavimus apšildo maišos funkciją penkiomis grupėmis po 1000
+viso failo maišų. Tada ima 1, 2, 4, 8, …, 512 eilučių ir visą failą,
+išsaugodama originalius baitus bei eilučių skirtukus. Kiekvienam dydžiui
+`Stopwatch` matuoja penkias grupes po 10 000 kvietimų. Grupės trukmė dalijama
+iš 10 000. Matuojamas pats maišos skaičiavimas su hex formatavimu;
+failų skaitymas, ištraukų kūrimas ir rezultatų rašymas nematuojami.
+Rezultatas panaudojamas per `GC.KeepAlive` už matuojamos atkarpos ribų.

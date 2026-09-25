@@ -12,6 +12,9 @@ try
             return PrintHash("text", SimpleHash.ComputeHash(Encoding.UTF8.GetBytes(value)));
         case ["--file", var path]:
             return PrintHash("file", SimpleHash.ComputeHash(File.ReadAllBytes(path)));
+        case ["--experiment", "effectiveness"]:
+            EffectivenessExperiment.Run();
+            return 0;
     }
 
     return Fail("Invalid command or arguments.");
@@ -19,7 +22,8 @@ try
 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
     or ArgumentException or NotSupportedException or System.Security.SecurityException)
 {
-    return Fail($"Unable to read or hash input: {ex.Message}");
+    string operation = args is ["--experiment", ..] ? "run experiment" : "read or hash input";
+    return Fail($"Unable to {operation}: {ex.Message}");
 }
 
 static int PrintHash(string mode, string digest)
