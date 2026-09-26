@@ -15,6 +15,9 @@ try
         case ["--experiment", "effectiveness"]:
             EffectivenessExperiment.Run();
             return 0;
+        case ["--experiment", "collisions"]:
+            CollisionExperiment.Run();
+            return 0;
     }
 
     return Fail("Invalid command or arguments.");
