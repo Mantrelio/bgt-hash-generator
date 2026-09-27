@@ -4,7 +4,6 @@ internal static class CollisionExperiment
 {
     private const int PairsPerLength = 100_000;
     private const int Seed = 5;
-    private const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
     internal static void Run()
     {
@@ -45,10 +44,10 @@ internal static class CollisionExperiment
 
         for (int pair = 0; pair < PairsPerLength; pair++)
         {
-            FillRandomInput(random, first);
+            AsciiExperimentInput.Fill(random, first);
             do
             {
-                FillRandomInput(random, second);
+                AsciiExperimentInput.Fill(random, second);
             }
             while (first.AsSpan().SequenceEqual(second));
 
@@ -62,12 +61,6 @@ internal static class CollisionExperiment
         }
 
         return pairCollisions;
-    }
-
-    private static void FillRandomInput(Random random, byte[] input)
-    {
-        for (int index = 0; index < input.Length; index++)
-            input[index] = (byte)Alphabet[random.Next(Alphabet.Length)];
     }
 
     private static void CheckStructuredInputs(int length, CollisionSet inputs)
