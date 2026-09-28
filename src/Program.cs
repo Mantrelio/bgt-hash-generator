@@ -21,6 +21,9 @@ try
         case ["--experiment", "avalanche"]:
             AvalancheExperiment.Run();
             return 0;
+        case ["--experiment", "guessing"]:
+            GuessingExperiment.Run();
+            return 0;
     }
 
     return Fail("Invalid command or arguments.");
