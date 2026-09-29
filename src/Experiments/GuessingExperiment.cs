@@ -8,7 +8,7 @@ internal static class GuessingExperiment
     private const int CandidateLength = 4;
     private const int SaltLength = 16;
     private const int SaltSeed = 7;
-    private const string TargetInput = "0427";
+    private const string TargetInput = "7319";
 
     internal static void Run()
     {
