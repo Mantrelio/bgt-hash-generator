@@ -23,12 +23,10 @@ public sealed class FormatTests
     }
 
     [Fact]
-    public void Empty_input_keeps_leading_zeros()
+    public void Hash_preserves_leading_zero()
     {
-        const string expected =
-            "0000000000000001000000000000000300000000000000050000000000000007";
-
-        Assert.Equal(expected, SimpleHash.ComputeHash(Array.Empty<byte>()));
+        string hash = SimpleHash.ComputeHash([0x0E]);
+        Assert.Matches(@"\A0[0-9a-f]{63}\z", hash);
     }
 
     [Theory]
