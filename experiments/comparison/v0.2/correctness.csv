@@ -1,0 +1,7 @@
+test,passed
+DeterminismTests.A_B_A_sequence_preserves_the_hash_of_A,27
+DeterminismTests.Repeated_calls_produce_the_same_hash,27
+DeterminismTests.Separate_program_runs_produce_the_same_hash,27
+FormatTests.Fixture_bytes_round_trip_as_utf8,27
+FormatTests.Hash_is_64_lowercase_hex_digits,27
+FormatTests.Single_byte_hashes_have_fixed_width_including_leading_zeros,1

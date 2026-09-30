@@ -5,6 +5,7 @@ public static class SimpleHash
 {
     private const ulong InputExpansionMultiplier = 0x9E3779B97F4A7C15UL;
     private const int InputRotationStep = 7;
+    private const ulong OutputModulus = ulong.MaxValue - 58;
 
     public static string ComputeHash(ReadOnlySpan<byte> input)
     {
@@ -24,10 +25,17 @@ public static class SimpleHash
     private static string FormatHash(ulong[] lanes)
     {
         return string.Concat(
-            lanes[0].ToString("x16", CultureInfo.InvariantCulture),
-            lanes[1].ToString("x16", CultureInfo.InvariantCulture),
-            lanes[2].ToString("x16", CultureInfo.InvariantCulture),
-            lanes[3].ToString("x16", CultureInfo.InvariantCulture));
+            FinalizeWord(lanes[0], lanes[4]).ToString("x16", CultureInfo.InvariantCulture),
+            FinalizeWord(lanes[1], lanes[5]).ToString("x16", CultureInfo.InvariantCulture),
+            FinalizeWord(lanes[2], lanes[6]).ToString("x16", CultureInfo.InvariantCulture),
+            FinalizeWord(lanes[3], lanes[7]).ToString("x16", CultureInfo.InvariantCulture));
+    }
+
+    private static ulong FinalizeWord(ulong laneValue, ulong pairedLaneValue)
+    {
+        ulong rotatedPair = BitOperations.RotateLeft(laneValue ^ pairedLaneValue, 5);
+        UInt128 expandedWord = (UInt128)rotatedPair * 31UL + pairedLaneValue;
+        return (ulong)(expandedWord % OutputModulus);
     }
 
     private static void MixLanes(ulong[] lanes, ulong roundInput)
