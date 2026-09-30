@@ -7,7 +7,7 @@
 Reikalingas .NET 10 SDK. Komandas vykdykite repozitorijos šakniniame kataloge.
 
 ```sh
-dotnet build
+dotnet build src/HashGenerator.csproj
 dotnet run --project src -- --text "Labas, pasauli!"
 dotnet run --project src -- --file "kelias/iki/failo.txt"
 ```
@@ -127,7 +127,7 @@ Aplinka: AMD Ryzen 5 5500, „Windows“ 10.0.26200 x64, C# ir .NET SDK 10.0.404
 Kolizijų ir lavinos eksperimentų ASCII abėcėlė yra `ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789`.
 
 ```sh
-dotnet test -c Release
+dotnet test tests/HashGenerator.Tests.csproj -c Release
 dotnet run --project src -c Release -- --experiment effectiveness
 dotnet run --project src -c Release -- --experiment collisions
 dotnet run --project src -c Release -- --experiment avalanche
