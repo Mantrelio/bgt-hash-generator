@@ -39,92 +39,188 @@ Maiša(baitai):
 
 `Hex16` pateikia 16 hex skaitmenų su pradiniais nuliais, o `||` sujungia dalis.
 
-## Eksperimentų rezultatai
+## Eksperimentai ir rezultatai (v0.1.1)
+
+Matavimai atlikti 2026-12-17. Šioje šakoje išsaugotas v0.1.1 maišos algoritmas;
+eksperimentų infrastruktūra ir dokumentacija papildytos po pradinės žymos.
+Git žymos `v0.1`, `v0.11` (v0.1.1) ir `v0.2` paliktos nepakeistos.
+
+Duomenų kopijos: [v0.1 CSV](experiments/comparison/v0.1) · [v0.1.1 CSV](experiments/comparison/v0.1.1)
 
 ### 1–3. Įvestys, formatas ir determinizmas
 
-[27 įvesčių rinkinyje](tests/fixtures/fixtures.zip) yra tuščių ir vieno baito įvesčių, ilgesnių nei 1 000 baitų ASCII failų su vieno baito pakeitimais pradžioje, viduryje ir gale, pasikartojimų, perstatymų, tarpų, LF bei CRLF ir lietuviško UTF-8 teksto.
+[27 failų rinkinys](tests/fixtures/fixtures.zip) apima tuščią failą, vieno baito
+įvestis, 1 024, 4 096 ir 65 537 baitų ASCII failus bei jų variantus su pakeistu
+vienu baitu pradžioje, viduryje arba gale. Taip pat tikrinami pasikartojimai,
+perstatymai, tarpai, LF, CRLF ir lietuviškas UTF-8 tekstas.
 
-| Patikra | Sėkmingos patikros |
-| --- | ---: |
-| Fiksuotas hex formatas, pradinis nulis ir UTF-8 baitai | 55/55 |
-| Vienodi teksto ir failo režimų rezultatai | 23/23 |
-| Kartotiniai kvietimai, atskiri paleidimai ir A–B–A | 81/81 |
+Formato testai tikrina 27 failus ir visas 256 vieno baito reikšmes, įskaitant
+pradinių nulių išsaugojimą. UTF-8 baitų atkūrimas tikrinamas 27 failams.
+Determinizmui kiekvienas failas maišomas penkis kartus, tikrinama A–B–A seka
+ir du atskiri programos paleidimai. Visoms versijoms naudojamas tas pats
+nuo konkrečių maišos reikšmių nepriklausantis testų kodas.
 
-Keturi 65 537 baitų failai tikrinti tik failo režimu dėl „Windows“ komandų eilutės ilgio ribos. Įvestį `ąčęėįšųūž` sudaro 9 simboliai ir 18 UTF-8 baitų.
+| Patikra | v0.1 | v0.1.1 |
+| --- | --- | --- |
+| Formato ir UTF-8 testai | 55/55 | 55/55 |
+| Determinizmo testai | 81/81 | 81/81 |
+| Visi vienetiniai testai | 136/136 | 136/136 |
+| Vienodos teksto ir failo maišos | 23/23 | 23/23 |
+| Skirtingos 27 failų maišos | 27 | 27 |
+
+Keturi 65 537 baitų failai tikrinti tik failo režimu dėl „Windows“ argumentų ilgio
+ribos. Testų suvestinės yra `correctness.csv`, o tikslios įvestys, baitų dydžiai,
+abiejų režimų maišos ir praleistos patikros – `input-modes.csv` kiekvienos versijos
+palyginimo kataloge. Įvestį `ąčęėįšųūž` sudaro 9 simboliai ir 18 UTF-8 baitų.
 
 ### 4. Sparta
 
-Skaičiavimo laikas augo beveik tiesiškai. Nuo maždaug 1 000 baitų vienam baitui teko 10,0–10,5 ns. 70 baitų įvesties santykinai didesnę trukmę gali paaiškinti kvietimo ir hex išvesties formatavimo sąnaudos. [Pradiniai matavimai](experiments/effectiveness/results.csv)
+Matuotos tos pačios failo `konstitucija.txt` pradžios ištraukos. Po apšilimo
+matuotos penkios grupės po 10 000 maišų, įskaitant hex formatavimą ir neįskaitant
+failo skaitymo bei išvedimo. Lentelėje – vidutinis vienos maišos laikas ir
+grupių vidurkių min.–maks. intervalas, µs. Visi grupių laikai – `effectiveness.csv`.
 
-| Eilutės | Baitai | Vidurkis, µs | Min., µs | Maks., µs |
-| ---: | ---: | ---: | ---: | ---: |
-| 1 | 70 | 1,026 | 0,928 | 1,313 |
-| 2 | 123 | 1,490 | 1,468 | 1,518 |
-| 4 | 205 | 2,265 | 2,191 | 2,366 |
-| 8 | 362 | 3,770 | 3,708 | 3,898 |
-| 16 | 996 | 10,448 | 10,196 | 10,787 |
-| 32 | 1 841 | 19,369 | 18,962 | 19,937 |
-| 64 | 3 712 | 38,040 | 37,256 | 39,099 |
-| 128 | 9 155 | 92,909 | 91,254 | 95,291 |
-| 256 | 20 409 | 206,444 | 202,222 | 211,128 |
-| 512 | 47 434 | 473,070 | 468,982 | 477,307 |
-| 789 | 75 595 | 767,113 | 753,226 | 794,199 |
+| Eilutės | Baitai | v0.1, µs | v0.1.1, µs |
+| --- | --- | --- | --- |
+| 1 | 70 | 0,462 (0,383–0,637) | 0,880 (0,797–1,065) |
+| 2 | 123 | 0,630 (0,602–0,679) | 1,301 (1,297–1,308) |
+| 4 | 205 | 0,941 (0,930–0,974) | 2,116 (2,082–2,175) |
+| 8 | 362 | 1,654 (1,562–1,893) | 3,721 (3,573–3,988) |
+| 16 | 996 | 4,401 (4,186–4,580) | 9,771 (9,656–9,841) |
+| 32 | 1841 | 7,790 (7,548–8,183) | 18,203 (17,691–18,675) |
+| 64 | 3712 | 15,273 (15,080–15,636) | 35,852 (35,621–36,224) |
+| 128 | 9155 | 37,793 (37,346–38,117) | 88,904 (87,237–90,051) |
+| 256 | 20409 | 83,047 (82,824–83,328) | 196,796 (195,087–198,466) |
+| 512 | 47434 | 194,045 (193,309–195,521) | 456,753 (453,633–458,957) |
+| 789 | 75595 | 310,861 (308,531–313,701) | 741,683 (730,464–766,509) |
 
-![Vidutinis vienos maišos skaičiavimo laikas pagal įvesties dydį baitais](experiments/effectiveness/effectiveness.png)
+![Maišos laikas pagal įvesties dydį; juostelės rodo grupių intervalą](experiments/comparison/effectiveness.png)
+
+Laikas didėjant įvesčiai augo beveik tiesiškai. Tai vienos sesijos matavimas;
+nedidelius skirtumus gali veikti JIT, matavimo tvarka ir sistemos apkrova.
 
 ### 5. Kolizijos
 
-Nė vienoje iš 400 000 atsitiktinių porų maišos nesutapo. Kolizijų taip pat nerasta tikrinant visus kiekvieno ilgio skirtingus įvesties variantus ir 24 struktūruotas įvestis. Idealios 256 bitų maišos atveju iš 200 000 įvesčių susidaro apie 20 mlrd. galimų porų, o tikėtinas kolizijų skaičius tesiekia apie `1,7 × 10^-67`. [Rezultatų CSV](experiments/collisions/results.csv) · [Pavyzdžių CSV](experiments/collisions/examples.csv)
+Kiekvienam ilgiui naudota po 100 000 skirtingų ASCII įvesčių porų. Tikrintos
+kolizijos porų viduje ir tarp visų to ilgio įvesčių. Papildomai tikrinti šeši
+šablonai kiekvienam ilgiui: `a`, `b`, `ab`, `ba` kartojimai ir `a` bei `b` blokai
+abiem tvarkomis. Kiekvienai versijai naudotas tas pats `System.Random(5)`.
 
-| Ilgis, baitais | Porų kolizijos | Skirtingos atsitiktinės įvestys | Jų kolizijų grupės | Struktūruotos įvestys | Jų kolizijų grupės |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 10 | 0 / 100 000 | 200 000 | 0 | 6 | 0 |
-| 100 | 0 / 100 000 | 200 000 | 0 | 6 | 0 |
-| 500 | 0 / 100 000 | 200 000 | 0 | 6 | 0 |
-| 1 000 | 0 / 100 000 | 200 000 | 0 | 6 | 0 |
+| Baitai | Atsitiktinės poros | v0.1: porų kolizijos / grupės | v0.1.1: porų kolizijos / grupės |
+| --- | --- | --- | --- |
+| 10 | 100000 | 0 / 0 | 0 / 0 |
+| 100 | 100000 | 0 / 0 | 0 / 0 |
+| 500 | 100000 | 0 / 0 | 0 / 0 |
+| 1000 | 100000 | 0 / 0 | 0 / 0 |
+
+Kiekvienam ilgiui buvo 200 000 skirtingų atsitiktinių įvesčių ir šešios
+struktūruotos įvestys. Struktūruotų įvesčių kolizijų taip pat nerasta.
+`collisions.csv` pateikia skaičius, o `collision-examples.csv` turi tik antraštę,
+nes pavyzdžių nerasta. Nulis rastų kolizijų šioje imtyje neįrodo atsparumo kolizijoms.
 
 ### 6. Lavinos efektas
 
-Pakeitus vieną ASCII simbolį, vidutiniškai skyrėsi 50,008 % bitų ir 93,751 % hex skaitmenų. Abiejų rodiklių vidurkiai visais keturiais ilgiais buvo arti orientacinių 50 % ir 93,75 %. Dažniausias skirtumas buvo 128 bitai (5 061 pora). [Rezultatų CSV](experiments/avalanche/results.csv) · [Histogramos dažniai](experiments/avalanche/histogram.csv)
+Kiekvienam ilgiui naudota po 25 000 porų (`System.Random(6)`). Vienas atsitiktinai
+parinktas ASCII simbolis pakeistas kitu tos pačios abėcėlės simboliu. Bitai
+lyginami dekodavus hex į baitus; hex skaitmenų pozicijos lyginamos atskirai.
+Lentelėse – vidurkis ir min.–maks. intervalas procentais. Orientyrai yra 50 %
+bitams ir 93,75 % hex skaitmenims. Visi duomenys – `avalanche.csv`.
 
-| Ilgis, baitais | Poros | Bitų min., % | Bitų maks., % | Bitų vid., % | Hex min., % | Hex maks., % | Hex vid., % |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 10 | 25 000 | 37,891 | 63,672 | 50,030 | 79,688 | 100,000 | 93,765 |
-| 100 | 25 000 | 36,328 | 63,281 | 50,059 | 79,688 | 100,000 | 93,763 |
-| 500 | 25 000 | 36,328 | 63,281 | 49,981 | 78,125 | 100,000 | 93,736 |
-| 1 000 | 25 000 | 37,500 | 63,672 | 49,960 | 76,563 | 100,000 | 93,740 |
-| Iš viso | 100 000 | 36,328 | 63,672 | 50,008 | 76,563 | 100,000 | 93,751 |
+**Bitų skirtumas, %.**
 
-![Bitų skirtumo histograma, porų skaičius logaritminėje skalėje](experiments/avalanche/histogram.png)
+| Baitai | v0.1 | v0.1.1 |
+| --- | --- | --- |
+| 10 | 45,895 (4,297–62,109) | 50,030 (37,891–63,672) |
+| 100 | 49,622 (8,203–64,062) | 50,059 (36,328–63,281) |
+| 500 | 49,938 (4,688–62,500) | 49,981 (36,328–63,281) |
+| 1000 | 49,970 (9,766–66,016) | 49,960 (37,500–63,672) |
+| all | 48,856 (4,297–66,016) | 50,008 (36,328–63,672) |
+
+**Hex skaitmenų skirtumas, %.**
+
+| Baitai | v0.1 | v0.1.1 |
+| --- | --- | --- |
+| 10 | 86,368 (15,625–100,000) | 93,765 (79,688–100,000) |
+| 100 | 93,039 (20,312–100,000) | 93,763 (79,688–100,000) |
+| 500 | 93,600 (17,188–100,000) | 93,736 (78,125–100,000) |
+| 1000 | 93,689 (23,438–100,000) | 93,740 (76,562–100,000) |
+| all | 91,674 (15,625–100,000) | 93,751 (76,562–100,000) |
+
+![Bitų skirtumo histograma; dažnių skalė ties nuliu tiesinė, aukščiau logaritminė](experiments/comparison/avalanche-histogram.png)
+
+Dažniai išsaugoti `avalanche-histogram.csv`. Bendras vidurkis gali paslėpti silpną
+maišymą konkrečiose įvesties pozicijose, todėl svarbios ir mažiausios reikšmės.
 
 ### 7. Spėjimas ir vieša druska
 
-Perrinkus `0000`–`9999`, abiem atvejais vienintelis rastas pirmavaizdis šiame rinkinyje buvo `7319`. Su vieša druska patikrinta tiek pat kandidatų, vienai maišai apdorota 20 baitų vietoj 4, o paieška truko beveik dvigubai ilgiau. Jei tą pačią maišą duotų keli kandidatai, vien maiša neleistų nustatyti, kuris buvo pradinė įvestis. [Tikslinės maišos ir matavimai](experiments/guessing/results.csv)
+Perrinkti visi 10 000 ASCII kandidatų `0000`–`9999`, ieškant `7319` maišos.
+Su druska maišoma `kandidatas || druska`. Vieša 16 baitų druska iš
+`System.Random(7)` yra `4b6304f69562e168ff4199ea1fb201b0`.
+Laikas apima kodavimą, maišymą ir palyginimą. Tikslinės maišos – `guessing.csv`.
 
-| Būdas | Bandymai | Laikas, ms | Sutapimai |
-| --- | ---: | ---: | --- |
-| Be druskos | 10 000 | 10,429 | `7319` |
-| Su vieša druska | 10 000 | 20,623 | `7319` |
+| Būdas | Bandymai | v0.1, ms | v0.1.1, ms |
+| --- | --- | --- | --- |
+| Be druskos | 10 000 | 6,190 | 9,533 |
+| Su vieša druska | 10 000 | 11,186 | 19,882 |
 
-Be druskos iš anksto apskaičiuotų maišų lentelę galima naudoti keliems taikiniams. Kiekvienai skirtingai viešai druskai reikia atskiros lentelės. Slaptas `k` bitų priedas `r` išplečia tiesioginės paieškos erdvę iki `10 000 × 2^k` porų. Atskleidus įvestį ir `r`, galima perskaičiuoti maišą ir patikrinti įsipareigojimą. Konstrukcijos slėpimo ir susiejimo savybes reikėtų pagrįsti atskirai. Darbo įrodyme ieškoma `nonce`, kurio maiša tenkina sąlygą. Šiame eksperimente ieškota jau duotos maišos pirmavaizdžio.
+Visais atvejais vienintelis sutapęs kandidatas buvo `7319`. Vieša druska
+nepadidino kandidatų skaičiaus, tik vienos maišos įvestį nuo 4 iki 20 baitų.
+Ji riboja iš anksto apskaičiuotų lentelių pakartotinį naudojimą skirtingoms
+druskoms. Slaptas `k` bitų priedas tiesioginės paieškos erdvę padidintų iki
+`10 000 × 2^k` porų; šiame eksperimente jis netirtas. Tai duotos maišos
+pirmavaizdžio paieška, o darbo įrodyme būtų ieškoma `nonce`, tenkinančio sąlygą.
 
-### 8. Išvados
+### 8. Pakeitimai ir išvados
 
-Geras vidutinis lavinos efektas gali slėpti nejautrumą konkrečiai įvesties pozicijai. Tokią silpnybę atskleistų kolizijų patikra, jei rinkinyje būtų dvi įvestys, besiskiriančios tik toje pozicijoje. Nulis rastų kolizijų ir matuotas lavinos efektas apibūdina išbandytą imtį. Blokų susiejimui ir Merkle įrodymams reikia pagrįsto atsparumo kolizijoms. Spėjimo eksperimentas parodė, kad nedidelę pirmavaizdžių kandidatų aibę galima greitai perrinkti net ir naudojant viešą druską.
+**v0.1 → v0.1.1.** Būsena padidinta nuo keturių iki aštuonių 64 bitų dalių.
+Baitas išplečiamas daugyba iš `0x9E3779B97F4A7C15` ir kiekvienai daliai
+pasukamas per `7 × i` bitų. Pridėti įvesties ilgio ir nulio baigiamieji raundai;
+išvedamos pirmos keturios dalys. Taip paskutinio baito įtaka gali plisti toliau.
+
+Išmatuotas pagerėjimas: 10 baitų bitų skirtumo vidurkis padidėjo nuo 45,895 %
+iki 50,030 %, o mažiausias skirtumas – nuo 4,297 % iki 37,891 %.
+Visos imties bitų vidurkis pakito nuo 48,856 % iki 50,008 %, hex vidurkis –
+nuo 91,674 % iki 93,751 %. Tai geresnis maišymas išbandytoje imtyje.
+Kolizijų ir korektiškumo patikros papildomo pranašumo neparodė: abi versijos
+praėjo testus ir kolizijų neaptikta. Viso failo maišymas v0.1.1 užtruko
+2,386 karto ilgiau už v0.1; geresnis lavinos efektas kainavo spartos.
+
+Taip pat programa perkelta į `src/`, pridėti testai ir keturi eksperimentai.
+Pradinis interaktyvus režimas pašalintas, o failas skaitomas visas į atmintį
+vietoj 64 KiB dalių. Šie sąsajos pakeitimai atskiri nuo maišymo pagerėjimo.
+Šakose suvienodinta pradinių nulių patikra: tikrinamos visos vieno baito
+įvestys, nes konkreti nuliu prasidedanti maiša priklauso nuo algoritmo versijos.
+
+Šie eksperimentai apibūdina tik išbandytą imtį. Blokų susiejimui, Merkle
+įrodymams ar įsipareigojimo slėpimo bei susiejimo savybėms reikėtų atskiro
+atsparumo pagrindimo. Mažą kandidatų aibę galima greitai perrinkti ir su druska.
 
 ## Matavimų atkūrimas
 
-Aplinka: AMD Ryzen 5 5500, „Windows“ 10.0.26200 x64, C# ir .NET SDK 10.0.404, .NET 10.0.15, `Release`.
+Aplinka: AMD Ryzen 5 5500, „Windows“ 10.0.26300 x64, .NET SDK 10.0.404,
+.NET 10.0.15, `Release`. Versijos matuotos paeiliui v0.1, v0.1.1, v0.2;
+toje pačioje mašinoje eksperimentai vienu metu nevykdyti. Dėl Git pakeistų
+eilučių pabaigų v0.1.1 sparta pakartotinai pamatuota su tais pačiais LF baitais.
+`.gitattributes` išsaugo benchmarko failo baitus klonuojant.
 
-| Eksperimentas | Atkūrimo sąlygos |
-| --- | --- |
-| Sparta | Kurso failo [konstitucija.txt](experiments/effectiveness/konstitucija.txt) pradžios ištraukos (1, 2, 4, 8, … eilutės) ir visas failas. Po apšilimo `Stopwatch` matuoja 5 grupes po 10 000 maišų su hex formatavimu, be failų I/O. Lentelės min. ir maks. yra grupių vidurkių kraštinės reikšmės. |
-| Kolizijos | `System.Random(5)`, po 100 000 skirtingų įvesčių porų kiekvienam ilgiui. Struktūruotos įvestys sudarytos iš `a`, `b`, `ab`, `ba` pasikartojimų ir `a` bei `b` blokų abiem tvarkomis. |
-| Lavinos efektas | `System.Random(6)`, po 25 000 porų kiekvienam ilgiui. Pakeičiamas vienas atsitiktinis simbolis. Prieš lyginant bitus, hex išvestis dekoduojama į baitus. |
-| Spėjimas | 10 000 ASCII kandidatų. `System.Random(7)` duoda 16 viešos druskos baitų (`4b6304f69562e168ff4199ea1fb201b0`), prijungiamų prie kandidato baitų. `Stopwatch` matuoja kodavimą, maišos skaičiavimą ir palyginimą. |
+Benchmarko failo SHA-256:
+`ccd6bc7bf8bf3da26fc2a75a90360fea8f18b4770470fe5c298e64a1a4d7a633`.
+Kiekvienam atsitiktiniam eksperimentui kuriamas naujas `System.Random`.
+Kolizijų ir lavinos abėcėlė: `ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789`.
+Spėjimo paieška yra vienkartinis matavimas be atskiro apšilimo, todėl jos
+laikas jautresnis JIT ir jo negalima laikyti stabilios spartos įverčiu.
 
-Kolizijų ir lavinos eksperimentų ASCII abėcėlė yra `ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789`.
+Visus testus, režimų patikras ir keturis eksperimentus pakartoja Python 3
+skriptas (tik standartinė biblioteka):
+
+```sh
+python scripts/run-experiments.py v0.1.1
+```
+
+Jis perrašo šios versijos CSV ir jos kopijas `experiments/comparison/v0.1.1/`.
+Ankstesnių versijų palyginimo kopijos paliekamos. Jas atnaujinant reikia iš
+atitinkamos šakos perkelti naują tos versijos katalogą, nemaišant sesijų.
+Atskiras komandas vykdykite repozitorijos šaknyje:
 
 ```sh
 dotnet test tests/HashGenerator.Tests.csproj -c Release
@@ -134,4 +230,9 @@ dotnet run --project src -c Release -- --experiment avalanche
 dotnet run --project src -c Release -- --experiment guessing
 ```
 
-Eksperimentų komandos perrašo atitinkamus CSV failus.
+Grafikams atkurti iš CSV reikia tik papildomo Python paketo `matplotlib`:
+
+```sh
+python -m pip install matplotlib
+python scripts/plot-results.py
+```

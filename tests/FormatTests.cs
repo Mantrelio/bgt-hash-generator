@@ -23,10 +23,14 @@ public sealed class FormatTests
     }
 
     [Fact]
-    public void Hash_preserves_leading_zero()
+    public void Single_byte_hashes_have_fixed_width_including_leading_zeros()
     {
-        string hash = SimpleHash.ComputeHash([0x0E]);
-        Assert.Matches(@"\A0[0-9a-f]{63}\z", hash);
+        string[] hashes = Enumerable.Range(0, byte.MaxValue + 1)
+            .Select(value => SimpleHash.ComputeHash([(byte)value]))
+            .ToArray();
+
+        Assert.All(hashes, hash => Assert.Matches(@"\A[0-9a-f]{64}\z", hash));
+        Assert.Contains(hashes, hash => hash.StartsWith('0'));
     }
 
     [Theory]
