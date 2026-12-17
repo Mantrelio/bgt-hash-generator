@@ -13,12 +13,33 @@ public static class HashCli
             return 0;
         }
 
-        string? error = ValidateArguments(args);
-        if (error is not null)
-            return Fail(error);
-
         try
         {
+            if (args is ["--experiment", var experiment])
+            {
+                switch (experiment)
+                {
+                    case "effectiveness":
+                        EffectivenessExperiment.Run();
+                        return 0;
+                    case "collisions":
+                        CollisionExperiment.Run();
+                        return 0;
+                    case "avalanche":
+                        AvalancheExperiment.Run();
+                        return 0;
+                    case "guessing":
+                        GuessingExperiment.Run();
+                        return 0;
+                    default:
+                        return Fail($"Unknown experiment: {experiment}");
+                }
+            }
+
+            string? error = ValidateArguments(args);
+            if (error is not null)
+                return Fail(error);
+
             return HashInput(args);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
@@ -103,6 +124,7 @@ public static class HashCli
     private static void PrintUsage(TextWriter writer)
     {
         writer.WriteLine("Usage: HashGenerator --file <path> | --text <text> | --help | -h");
+        writer.WriteLine("Experiments: --experiment effectiveness | collisions | avalanche | guessing");
         writer.WriteLine("With no arguments, enter one line of text interactively.");
         writer.WriteLine("Specify exactly one input mode. Quote paths or text containing spaces.");
     }
