@@ -212,6 +212,11 @@ o minimumas – 4,297 %. Bendras 48,856 % vidurkis šį trūkumą iš dalies pas
 įrodymams ar įsipareigojimo slėpimo bei susiejimo savybėms reikėtų atskiro
 atsparumo pagrindimo. Mažą kandidatų aibę galima greitai perrinkti ir su druska.
 
+## DI naudojimas
+
+„OpenAI Codex“ padėjo rašyti eksperimentų kodą ir README dokumentaciją,
+įskaitant eksperimentų metodikos, išmatuotų rezultatų ir išvadų aprašymą.
+
 ## Matavimų atkūrimas
 
 Aplinka: AMD Ryzen 5 5500, „Windows“ 10.0.26300 x64, .NET SDK 10.0.404,
