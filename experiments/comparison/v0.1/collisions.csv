@@ -1,0 +1,9 @@
+sample,length_bytes,pairs_checked,pair_collisions,distinct_inputs,collision_groups
+random,10,100000,0,200000,0
+structured,10,,,6,0
+random,100,100000,0,200000,0
+structured,100,,,6,0
+random,500,100000,0,200000,0
+structured,500,,,6,0
+random,1000,100000,0,200000,0
+structured,1000,,,6,0
