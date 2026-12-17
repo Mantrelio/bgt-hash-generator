@@ -39,13 +39,46 @@ Maiša(baitai):
     grąžinti Hex16(h[0]) || Hex16(h[1]) || Hex16(h[2]) || Hex16(h[3])
 ```
 
-`Hex16` pateikia 16 hex skaitmenų su pradiniais nuliais, o `||` sujungia dalis. v0.1.1 (Git žyma `v0.11`, revizija `f7666b7`) išveda pirmąsias keturias būsenos dalis. Kuriant v0.2 su DI priimtas pasiūlymas suporuoti visas aštuonias dalis ir apskaičiuoti liekaną pagal pirminį modulį `2^64 − 59`. Galimos liekanos apima beveik visą 64 bitų žodžio reikšmių intervalą. Tarpinis daugybos ir sudėties rezultatas skaičiuojamas 128 bitų aritmetika, kad liekanos skaičiavime dalyvautų ir aukštesnieji bitai. Atnaujinus versiją, išsaugotas maišas palyginimui reikia perskaičiuoti.
+`Hex16` pateikia 16 hex skaitmenų su pradiniais nuliais, o `||` sujungia dalis.
+
+### v0.1.1 algoritmo pakeitimai nuo v0.1
+
+v0.1 būseną sudarė keturios 64 bitų dalys. Įvesties baitas tiesiogiai veikė
+pirmąją dalį, o kitos jo įtaką gaudavo per jau atnaujintą ankstesnę dalį.
+v0.1.1 maišymas pakeistas taip:
+
+- Būsena padidinta iki aštuonių 64 bitų dalių, kurių pradinės reikšmės yra
+  `1, 3, 5, 7, 9, 11, 13, 15`.
+- Kiekvienas baitas išplečiamas iki 64 bitų žodžio pagal formulę
+  `(baitas + 1) × 0x9E3779B97F4A7C15`, leidžiant daugybos persipildymą.
+- Šis žodis kiekvienai būsenos daliai cikliškai pasukamas per `7 × i` bitų
+  ir tiesiogiai įmaišomas į tą dalį. Taip baitas tiesiogiai veikia visas dalis.
+- Po visų baitų atliekami du papildomi maišymo raundai: su įvesties ilgiu ir
+  su nuliu. Jie leidžia paskutinių baitų įtakai toliau plisti po būseną.
+
+v0.1.1 galutinei 256 bitų maišai išveda pirmąsias keturias būsenos dalis.
+Pakeitimų tikslas – tolygesnis įvesties pokyčių pasklidimas išvestyje,
+ypač trumpoms įvestims. Išmatuotas poveikis pateiktas lavinos efekto ir
+versijų palyginimo rezultatuose.
+
+### v0.2 algoritmo pakeitimai nuo v0.1.1
+
+Baitų maišymo ciklas liko toks pats. Pakeistas galutinis rezultato sudarymas:
+būsenos dalys suporuotos `(0,4)`, `(1,5)`, `(2,6)`, `(3,7)`. Kiekvienai porai
+taikomas XOR, ciklinis poslinkis, daugyba iš 31, suporuotos dalies pridėjimas
+ir liekana pagal pirminį modulį `2^64 − 59`, kaip parodyta pseudokode.
+
+Tarpinis daugybos ir sudėties rezultatas skaičiuojamas `UInt128`, kad prieš
+modulo nebūtų prarasti aukštesnieji bitai. Galimos liekanos apima beveik visą
+64 bitų žodžio reikšmių intervalą. Visos aštuonios būsenos dalys dabar tiesiogiai
+dalyvauja išvestyje. Šis galutinio maišymo pakeitimas priimtas padedant DI.
+Pasikeitė maišos reikšmės, todėl ankstesnių versijų išsaugotas maišas reikia
+perskaičiuoti.
 
 ## Eksperimentai ir rezultatai (v0.2)
 
-Matavimai atlikti 2026-12-17. Šioje šakoje išsaugotas v0.2 maišos algoritmas;
-eksperimentų infrastruktūra ir dokumentacija papildytos po pradinės žymos.
-Git žymos `v0.1`, `v0.11` (v0.1.1) ir `v0.2` paliktos nepakeistos.
+Matavimai atlikti 2026-12-17. Versijoms palyginti naudotos tos pačios įvestys,
+eksperimentų parametrai ir vykdymo aplinka.
 
 Duomenų kopijos: [v0.1 CSV](experiments/comparison/v0.1) · [v0.1.1 CSV](experiments/comparison/v0.1.1) · [v0.2 CSV](experiments/comparison/v0.2)
 
@@ -174,10 +207,7 @@ pirmavaizdžio paieška, o darbo įrodyme būtų ieškoma `nonce`, tenkinančio 
 
 ### 8. Pakeitimai ir išvados
 
-**v0.1 → v0.1.1.** Būsena padidinta nuo keturių iki aštuonių 64 bitų dalių.
-Baitas išplečiamas daugyba iš `0x9E3779B97F4A7C15` ir kiekvienai daliai
-pasukamas per `7 × i` bitų. Pridėti įvesties ilgio ir nulio baigiamieji raundai;
-išvedamos pirmos keturios dalys. Taip paskutinio baito įtaka gali plisti toliau.
+**v0.1 → v0.1.1.** Algoritmo pakeitimai aprašyti skyriuje „Algoritmas“.
 
 Išmatuotas pagerėjimas: 10 baitų bitų skirtumo vidurkis padidėjo nuo 45,895 %
 iki 50,030 %, o mažiausias skirtumas – nuo 4,297 % iki 37,891 %.
@@ -193,13 +223,7 @@ vietoj 64 KiB dalių. Šie sąsajos pakeitimai atskiri nuo maišymo pagerėjimo.
 Šakose suvienodinta pradinių nulių patikra: tikrinamos visos vieno baito
 įvestys, nes konkreti nuliu prasidedanti maiša priklauso nuo algoritmo versijos.
 
-**v0.1.1 → v0.2.** Baitų maišymo ciklas liko toks pats. Pakeistas galutinis
-rezultato sudarymas: dalys suporuotos `(0,4)`, `(1,5)`, `(2,6)`, `(3,7)`.
-Kiekvienai porai taikomas XOR, poslinkis, daugyba iš 31, suporuotos dalies
-pridėjimas ir liekana pagal `2^64 − 59`. Tarpinis rezultatas skaičiuojamas
-`UInt128`, kad prieš modulo nebūtų prarasti aukštesnieji daugybos bitai.
-Visos aštuonios dalys dabar tiesiogiai dalyvauja išvestyje. Pasikeitė maišos,
-todėl ankstesnių versijų išsaugotas reikšmes reikia perskaičiuoti.
+**v0.1.1 → v0.2.** Galutinio maišymo pakeitimai aprašyti skyriuje „Algoritmas“.
 
 Bitų vidurkis pasikeitė nuo 50,008 % iki 50,016 %, hex – nuo 93,751 % iki
 93,755 %. Skirtumai maži ir neįrodo patikimo lavinos efekto ar kriptografinio
@@ -210,17 +234,16 @@ pakeitimas savaime negarantuoja geresnės spartos ar atsparumo kolizijoms.
 
 ### DI pagalba v0.2
 
-Kaip užfiksuota pradinėje v0.2 dokumentacijoje, „OpenAI Codex“ padėjo rengti
-eksperimentus, vienetinius testus, README ir pasiūlė galutinį maišymą su modulo.
+„OpenAI Codex“ padėjo rengti eksperimentus, vienetinius testus, README ir
+pasiūlė galutinį maišymą su modulo.
 Priimtas pakeitimas panaudoja visas aštuonias būsenos dalis tiesiogiai išvestyje;
 tai konkretus konstrukcijos pokytis, kurį galima paaiškinti iš kodo.
 DI taip pat padėjo pakeisti su viena konkrečia maiša susietą pradinių nulių
 testą į visoms versijoms tinkamą patikrą.
 
-Šiame papildyme DI padėjo perkelti tuos pačius eksperimentus į v0.1, pridėti
-pakartojamą rezultatų surinkimą ir palyginti visas tris versijas. Pagerėjo
-palyginimo pagrįstumas: tos pačios įvestys, sėklos, testai, .NET vykdymo aplinka
-ir išsaugoti CSV leidžia atskirti išmatuotą naudą nuo prielaidų. Matavimai
+DI taip pat padėjo parengti pakartojamą rezultatų surinkimą ir versijų
+palyginimą. Tos pačios įvestys, sėklos, testai, .NET vykdymo aplinka ir
+išsaugoti CSV leidžia atskirti išmatuotą naudą nuo prielaidų. Matavimai
 nepatvirtino reikšmingo v0.2 lavinos efekto pagerėjimo prieš v0.1.1, todėl
 DI pasiūlymas nevadinamas įrodytu kriptografinio saugumo pagerinimu.
 
